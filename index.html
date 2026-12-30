@@ -698,7 +698,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{out
 
 /* carte */
 .mapbox{border-radius:20px;overflow:hidden;background:var(--soft)}
-#map{height:460px;background:#dfe6ee;font-family:inherit;isolation:isolate}#map .rain{pointer-events:none}
+#map{height:460px;background:#dfe6ee;font-family:inherit;isolation:isolate}#map .rain{pointer-events:none}#map .leaflet-tile-pane{filter:grayscale(.85) brightness(1.08) contrast(.85)}#map .leaflet-overlay-pane{mix-blend-mode:multiply}
 #redo{position:absolute;z-index:900;top:14px;left:50%;transform:translateX(-50%);height:46px;border:0;border-radius:12px;padding:0 18px;background:#16204a;color:#fff;font-weight:500;white-space:nowrap}
 .ctl{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px 16px;align-items:center;padding:14px 20px 6px}
 #play{width:50px;height:50px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center}
@@ -921,10 +921,9 @@ function paint(M,sec){const W=360,Hh=Math.round(W*(M.box.y1-M.box.y0)/(M.box.x1-
 /* ---------- carte ---------- */
 let L0=LS.get('loc',{name:'Bordeaux',lat:44.8412,lon:-0.5805}),B=null,CO=null,M=null,run=0,mrun=0,timer=0,gone=null;
 const map=L.map('map',{minZoom:5,maxZoom:11,zoomSnap:.5,scrollWheelZoom:false}).setView([L0.lat,L0.lon],8);map.attributionControl.setPrefix('');
-map.createPane('lab').style.zIndex=450;map.getPane('lab').style.pointerEvents='none';
-const ct='https://{s}.basemaps.cartocdn.com/rastertiles/voyager_';
-L.tileLayer(ct+'nolabels/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap, © CARTO, radar RainViewer'}).addTo(map);L.tileLayer(ct+'only_labels/{z}/{x}/{y}{r}.png',{pane:'lab'}).addTo(map);
-const dot=L.circleMarker([L0.lat,L0.lon],{radius:8,color:'#10163a',weight:3,fillColor:'#ffc928',fillOpacity:1}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, radar <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map);
+map.createPane('dot').style.zIndex=450;
+const dot=L.circleMarker([L0.lat,L0.lon],{pane:'dot',radius:8,color:'#10163a',weight:3,fillColor:'#ffc928',fillOpacity:1}).addTo(map);
 L.DomEvent.disableClickPropagation($('redo'));
 const cv=document.createElement('canvas');cv.className='rain';let ov=null;
 const hm=s=>new Date(s*1e3).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:B?.tz});
