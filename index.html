@@ -698,7 +698,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{out
 
 /* carte */
 .mapbox{border-radius:20px;overflow:hidden;background:var(--soft)}
-#map{height:460px;background:#dfe6ee;font-family:inherit;isolation:isolate}#map .rain{pointer-events:none}#map .leaflet-tile-pane{filter:grayscale(.85) brightness(1.08) contrast(.85)}#map .leaflet-overlay-pane{mix-blend-mode:multiply}
+#map{height:460px;background:#dfe6ee;font-family:inherit;isolation:isolate}#map .rain{pointer-events:none}#map .leaflet-overlay-pane{mix-blend-mode:multiply}
 #redo{position:absolute;z-index:900;top:14px;left:50%;transform:translateX(-50%);height:46px;border:0;border-radius:12px;padding:0 18px;background:#16204a;color:#fff;font-weight:500;white-space:nowrap}
 .ctl{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px 16px;align-items:center;padding:14px 20px 6px}
 #play{width:50px;height:50px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center}
@@ -921,7 +921,11 @@ function paint(M,sec){const W=360,Hh=Math.round(W*(M.box.y1-M.box.y0)/(M.box.x1-
 /* ---------- carte ---------- */
 let L0=LS.get('loc',{name:'Bordeaux',lat:44.8412,lon:-0.5805}),B=null,CO=null,M=null,run=0,mrun=0,timer=0,gone=null;
 const map=L.map('map',{minZoom:5,maxZoom:11,zoomSnap:.5,scrollWheelZoom:false}).setView([L0.lat,L0.lon],8);map.attributionControl.setPrefix('');
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, radar <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map);
+/* fond de carte : OpenFreeMap (mondial, sans clé) ; secours : plan IGN */
+(async()=>{const add=(t,p)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(t),p,{onload:ok,onerror:no});document.head.append(e)}),cdn='https://cdn.jsdelivr.net/npm/',rad=', radar <a href="https://www.rainviewer.com/">RainViewer</a>';
+  try{const st=J('https://tiles.openfreemap.org/styles/positron');st.catch(()=>{});await Promise.all([add('link',{rel:'stylesheet',href:cdn+'maplibre-gl@4.7.1/dist/maplibre-gl.css'}),add('script',{src:cdn+'maplibre-gl@4.7.1/dist/maplibre-gl.js'})]);await add('script',{src:cdn+'@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js'});
+    const style=JSON.parse(JSON.stringify(await st).replaceAll('"name_en"','"name:fr"'));L.maplibreGL({style,attributionControl:false,interactive:false}).addTo(map);map.attributionControl.addAttribution('<a href="https://openfreemap.org">OpenFreeMap</a> © OpenMapTiles, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'+rad)}
+  catch{map.eachLayer(l=>{if(L.MaplibreGL&&l instanceof L.MaplibreGL)map.removeLayer(l)});L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{attribution:'© IGN'+rad}).addTo(map)}})();
 map.createPane('dot').style.zIndex=450;
 const dot=L.circleMarker([L0.lat,L0.lon],{pane:'dot',radius:8,color:'#10163a',weight:3,fillColor:'#ffc928',fillOpacity:1}).addTo(map);
 L.DomEvent.disableClickPropagation($('redo'));
