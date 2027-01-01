@@ -1009,6 +1009,7 @@ function hero(){if(!CO)return;const now=Date.now()/1e3,h=at(now);let k=h.k;if(so
   const fl=h.T<10&&h.W>5?13.12+.6215*h.T-11.37*h.W**.16+.3965*h.T*h.W**.16:h.T,g=Math.max(...CO.H.filter(x=>x.t>now-3600&&x.t<now+43200).map(x=>x.G||0)),wet6=soon?.now||soon?.start||CO.H.some(x=>x.t>now&&x.t<now+21600&&wetH(x));
   $('more').textContent=`${r0(h.T)}° dehors${fl<h.T-1.5?`, ressenti ${r0(fl)}°`:''}. ${g>=70?`Attention au vent, rafales à ${r0(g)} km/h.`:wet6?`Prends ${sn?'de bonnes chaussures':'un parapluie'}.`:h.T<4?'Couvre-toi bien.':name(k,h.day)+'.'}`;
   if(VG?.L?.[0]?.c>=3)$('more').textContent=`${r0(h.T)}° dehors. Suis les consignes de la vigilance.`;
+  else{const S=findStorm();if(S.rain||S.w)$('more').textContent=`${r0(h.T)}° dehors. Conditions difficiles : vérifie la vigilance avant de sortir.`}
   scene(k,h,now)}
 
 function strip(){if(!M)return;const x=X(L0.lon),y=Y(L0.lat);if(x<M.box.x0||x>M.box.x1||y<M.box.y0||y>M.box.y1)return;
@@ -1075,13 +1076,13 @@ function stormView(){$('storm').hidden=false;if(VG?.err)vigShow();const S=findSt
   $('sh').textContent=nm?'Tempête '+nm.n:w?.g>=90?'Tempête':w?'Fort coup de vent':on?'Fortes pluies':'Tempêtes';
   $('sd').hidden=!on;
   const pl=L0.name=='Ma position'?'ta position':L0.name;
-  $('sl1').textContent=!on?`Pas de tempête en vue à ${pl} dans les 5 prochains jours.`.replace('à ta position','sur ta position'):[w&&`Rafales jusqu'à ${r0(w.g)} km/h, au plus fort vers ${d(H[w.im].t)}.`,S.rain&&`${r0(S.rain.mm)} à ${r0(S.rain.hi)} mm de pluie en 24 heures selon les modèles, et bien plus par endroits.`,!w&&!S.rain&&'Nos modèles ne voient rien d’exceptionnel ici, mais une vigilance officielle est en place. C’est elle qui compte.'].filter(Boolean).join(' ');
+  $('sl1').textContent=!on?`Pas de tempête en vue à ${pl} dans les 5 prochains jours.`.replace('à ta position','sur ta position')+(fr&&!VG.L.length?` Aucune vigilance jaune, orange ou rouge relevée (${VG.dep}).`:''):[w&&`Rafales jusqu'à ${r0(w.g)} km/h, au plus fort vers ${d(H[w.im].t)}.`,S.rain&&`${r0(S.rain.mm)} à ${r0(S.rain.hi)} mm de pluie en 24 heures selon les modèles, et bien plus par endroits.`,!w&&!S.rain&&'Nos modèles ne voient rien d’exceptionnel ici, mais une vigilance officielle est en place. C’est elle qui compte.'].filter(Boolean).join(' ');
   if(!on)return;
   const f=[];if(w)f.push(['Rafales',`${r0(w.lo)} à ${r0(w.hi)} km/h`,`${w.n70} source${w.n70>1?'s':''} sur ${w.n} voient plus de 70`],['Vent fort',`${w.a<=S.i0?'En cours':d(H[w.a].t)}`,`jusqu'à ${d(H[Math.min(w.b+1,H.length-1)].t)}`],['Au plus fort',d(H[w.im].t),ok(w.d)?'vent '+SENS[Math.round(w.d/45)%8]:'']);
   f.push(['Pluie',S.rain?`${r0(S.rain.mm)} à ${r0(S.rain.hi)} mm`:`${r0(w&&!S.rain?w.mm:S.rain?.mm??H.slice(S.i0,S.i0+24).reduce((s,h)=>s+(h.P||0),0))} mm`,S.rain?'en 24 heures, souvent sous-estimé':w?'pendant la tempête':'en 24 heures']);if(ok(w?.q))f.push(['Pression minimale',`${r0(w.q)} hPa`,w.q<985?'dépression très creuse':w.q<1000?'dépression marquée':'']);
   $('sf').innerHTML=f.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}${x[2]?`<small>${x[2]}</small>`:''}</dd></div>`).join('');
   const G=H.slice(S.i0,S.i0+48),mx=Math.max(100,...G.map(h=>h.G||0));$('gu').innerHTML=G.map(h=>`<i data-l="${lvl(h.G||0)}" style="height:${(h.G||0)/mx*100}%" title="${hm(h.t)} : ${r0(h.G)} km/h"></i>`).join('');$('gx').innerHTML=(innerWidth<700?[0,24,47]:[0,12,24,36,47]).filter(i=>G[i]).map(i=>`<span>${i?d(G[i].t):'Maintenant'}</span>`).join('');
-  const ph=[...new Set([...al.map(z=>z.ph),w&&w.g>=80&&'vent violent',S.rain&&'pluie-inondation'].filter(Boolean))];$('todo').innerHTML=[...new Set(ph.flatMap(p=>DO[p]||[])),'En danger, appelle le 112 ou le 18 (114 par SMS).'].map(x=>`<li>${x}</li>`).join('')}
+  const ph=[...new Set([...al.map(z=>z.ph),w&&'vent violent',S.rain&&'pluie-inondation'].filter(Boolean))];$('todo').innerHTML=[...new Set(ph.flatMap(p=>DO[p]||[])),'En danger, appelle le 112 ou le 18 (114 par SMS).'].map(x=>`<li>${x}</li>`).join('')}
 
 /* ---------- carte du vent et des dépressions ---------- */
 let mode='rain',WM=null,wload=null;const WX=20,WY=15,WB={x0:X(-24),x1:X(18),y0:Y(61),y1:Y(36)},lows=L.layerGroup();
